@@ -1,0 +1,1 @@
+["industry_encoded", "company_size_encoded", "country_encoded", "job_title_encoded", "seniority_encoded", "source_encoded", "budget_encoded", "is_decision_maker_int", "website_visits", "page_views", "time_on_site_minutes", "content_downloads", "email_opens", "email_clicks", "social_engagement_score", "engagement_score", "days_since_created", "days_since_activity"]

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Scoring AI Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <svg class="nav-logo" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z"/>
+                    <path d="M2 17L12 22L22 17"/>
+                    <path d="M2 12L12 17L22 12"/>
+                </svg>
+                <span>Lead Scoring AI</span>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-link active" data-page="dashboard">Dashboard</button>
+                <button class="nav-link" data-page="leads">Leads</button>
+                <button class="nav-link" data-page="scoring">Score Lead</button>
+                <button class="nav-link" data-page="analytics">Analytics</button>
+            </div>
+            <div class="nav-actions">
+                <span class="live-indicator">
+                    <span class="pulse"></span>
+                    Live
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <div class="page-header">
+                <h1>Dashboard Overview</h1>
+                <p class="page-subtitle">Monitor lead performance and conversion insights</p>
+            </div>
+            
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="card kpi-card">
+                    <div class="kpi-content">
+                        <div class="kpi-icon" style="background: var(--color-bg-1)">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16 4V2C16 1.45 15.55 1 15 1H9C8.45 1 8 1.45 8 2V4H4C3.45 4 3 4.45 3 5S3.45 6 4 6H5V19C5 20.1 5.9 21 7 21H17C18.1 21 19 20.1 19 19V6H20C20.55 6 21 5.55 21 5S20.55 4 20 4H16Z"/>
+                            </svg>
+                        </div>
+                        <div class="kpi-data">
+                            <h3 id="total-leads">0</h3>
+                            <p>Total Leads</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="kpi-content">
+                        <div class="kpi-icon" style="background: var(--color-bg-3)">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9 16.2L4.8 12L3.4 13.4L9 19L21 7L19.6 5.6L9 16.2Z"/>
+                            </svg>
+                        </div>
+                        <div class="kpi-data">
+                            <h3 id="conversion-rate">0%</h3>
+                            <p>Conversion Rate</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="kpi-content">
+                        <div class="kpi-icon" style="background: var(--color-bg-2)">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L3.09 8.26L12 14L20.91 8.26L12 2Z"/>
+                            </svg>
+                        </div>
+                        <div class="kpi-data">
+                            <h3 id="avg-score">0</h3>
+                            <p>Average Score</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="kpi-content">
+                        <div class="kpi-icon" style="background: var(--color-bg-6)">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L2 7L12 12L22 7L12 2ZM12 17L6.18 14L2 17L12 22L22 17L17.82 14L12 17Z"/>
+                            </svg>
+                        </div>
+                        <div class="kpi-data">
+                            <h3 id="total-revenue">$0</h3>
+                            <p>Total Revenue</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Lead Grade Distribution</h3>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="gradeChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Score Distribution</h3>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="scoreChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Industry Performance</h3>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="industryChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Lead Sources</h3>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card activity-card">
+                <div class="card-header">
+                    <h3>Recent Activity</h3>
+                </div>
+                <div class="activity-feed" id="activity-feed">
+                    <!-- Activity items will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Leads Page -->
+        <div id="leads-page" class="page">
+            <div class="page-header">
+                <h1>Lead Management</h1>
+                <p class="page-subtitle">View and manage all leads</p>
+            </div>
+            
+            <!-- Search and Filters -->
+            <div class="card filters-card">
+                <div class="filters-container">
+                    <div class="search-container">
+                        <input type="text" id="lead-search" class="form-control" placeholder="Search leads...">
+                    </div>
+                    <div class="filter-controls">
+                        <select id="grade-filter" class="form-control">
+                            <option value="">All Grades</option>
+                            <option value="A">Grade A</option>
+                            <option value="B">Grade B</option>
+                            <option value="C">Grade C</option>
+                            <option value="D">Grade D</option>
+                        </select>
+                        <select id="industry-filter" class="form-control">
+                            <option value="">All Industries</option>
+                        </select>
+                        <button id="export-leads" class="btn btn--secondary">Export CSV</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leads Table -->
+            <div class="card table-card">
+                <div class="table-container">
+                    <table class="leads-table">
+                        <thead>
+                            <tr>
+                                <th data-sort="lead_id">Lead ID</th>
+                                <th data-sort="company_name">Company</th>
+                                <th data-sort="industry">Industry</th>
+                                <th data-sort="lead_score">Score</th>
+                                <th data-sort="lead_grade">Grade</th>
+                                <th data-sort="conversion_probability">Probability</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leads-table-body">
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="pagination">
+                    <!-- Pagination will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Lead Scoring Page -->
+        <div id="scoring-page" class="page">
+            <div class="page-header">
+                <h1>Score New Lead</h1>
+                <p class="page-subtitle">Use AI to predict lead conversion probability</p>
+            </div>
+            
+            <div class="scoring-container">
+                <div class="card scoring-form-card">
+                    <div class="card-header">
+                        <h3>Lead Information</h3>
+                    </div>
+                    <form id="scoring-form" class="scoring-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" name="company_name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Industry</label>
+                                <select name="industry" class="form-control" required>
+                                    <option value="">Select Industry</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="Healthcare">Healthcare</option>
+                                    <option value="Financial Services">Financial Services</option>
+                                    <option value="Manufacturing">Manufacturing</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Retail">Retail</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Company Size</label>
+                                <select name="company_size" class="form-control" required>
+                                    <option value="">Select Size</option>
+                                    <option value="1-50">1-50</option>
+                                    <option value="51-200">51-200</option>
+                                    <option value="201-500">201-500</option>
+                                    <option value="501-1000">501-1000</option>
+                                    <option value="1000+">1000+</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Job Title</label>
+                                <input type="text" name="job_title" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Seniority Level</label>
+                                <select name="seniority_level" class="form-control" required>
+                                    <option value="">Select Level</option>
+                                    <option value="C-Level">C-Level</option>
+                                    <option value="VP">VP</option>
+                                    <option value="Director">Director</option>
+                                    <option value="Manager">Manager</option>
+                                    <option value="Individual">Individual</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Lead Source</label>
+                                <select name="lead_source" class="form-control" required>
+                                    <option value="">Select Source</option>
+                                    <option value="LinkedIn">LinkedIn</option>
+                                    <option value="Google Ads">Google Ads</option>
+                                    <option value="Referral">Referral</option>
+                                    <option value="Website">Website</option>
+                                    <option value="Email Campaign">Email Campaign</option>
+                                    <option value="Trade Show">Trade Show</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Website Visits</label>
+                                <input type="number" name="website_visits" class="form-control" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Content Downloads</label>
+                                <input type="number" name="content_downloads" class="form-control" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email Opens</label>
+                                <input type="number" name="email_opens" class="form-control" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Budget Range</label>
+                                <select name="budget_range" class="form-control" required>
+                                    <option value="">Select Budget</option>
+                                    <option value="$10K-$50K">$10K-$50K</option>
+                                    <option value="$50K-$100K">$50K-$100K</option>
+                                    <option value="$100K-$500K">$100K-$500K</option>
+                                    <option value="$500K+">$500K+</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Decision Maker</label>
+                                <select name="is_decision_maker" class="form-control" required>
+                                    <option value="">Select</option>
+                                    <option value="true">Yes</option>
+                                    <option value="false">No</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary btn--lg">Calculate Lead Score</button>
+                            <button type="reset" class="btn btn--secondary">Reset Form</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card scoring-result-card">
+                    <div class="card-header">
+                        <h3>AI Prediction Results</h3>
+                    </div>
+                    <div id="scoring-results" class="scoring-results hidden">
+                        <div class="result-summary">
+                            <div class="score-display">
+                                <span class="score-label">Lead Score</span>
+                                <span class="score-value" id="predicted-score">0</span>
+                            </div>
+                            <div class="grade-display">
+                                <span class="grade-label">Grade</span>
+                                <span class="grade-value" id="predicted-grade">-</span>
+                            </div>
+                            <div class="probability-display">
+                                <span class="probability-label">Conversion Probability</span>
+                                <span class="probability-value" id="predicted-probability">0%</span>
+                            </div>
+                        </div>
+                        <div class="recommendation" id="recommendation">
+                            <!-- Recommendation will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div id="scoring-placeholder" class="scoring-placeholder">
+                        <p>Fill out the form to get AI-powered lead scoring predictions</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Page -->
+        <div id="analytics-page" class="page">
+            <div class="page-header">
+                <h1>Advanced Analytics</h1>
+                <p class="page-subtitle">Deep insights into lead performance and model accuracy</p>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Conversion Funnel</h3>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="funnelChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Score vs Probability</h3>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="scatterChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Monthly Trends</h3>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="trendsChart"></canvas>
+                    </div>
+                </div>
+                <div class="card metrics-card">
+                    <div class="card-header">
+                        <h3>Model Performance</h3>
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <span class="metric-label">Accuracy</span>
+                            <span class="metric-value">87.3%</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Precision</span>
+                            <span class="metric-value">84.1%</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Recall</span>
+                            <span class="metric-value">89.2%</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">F1-Score</span>
+                            <span class="metric-value">86.6%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Lead Detail Modal -->
+    <div id="lead-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Lead Details</h3>
+                <button class="modal-close" id="close-modal">×</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Lead details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
